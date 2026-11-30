@@ -53,13 +53,13 @@ test('missing Aceh files cannot reach upload or save for NEW or REVISION',()=>{
  ctx.LockService={getScriptLock:()=>{throw new Error('SHOULD NOT REACH STORAGE');}};
  for(const submissionType of ['NEW','REVISION'])for(const key of Object.keys(docs())){const files=docs();delete files[key];assert.throws(()=>ctx.handleSubmitPayroll({website:'',submissionType,data:backendData({ownershipStatus:'ORANG LAIN'}),files}),/wajib diunggah/);}
 });
-test('Kode Pos column stays beside Alamat and existing rows follow their headers',()=>{
- const headers=vm.runInContext('HEADERS',ctx);assert.equal(headers[4],'Alamat');assert.equal(headers[5],'Kode Pos');assert.equal(headers[6],'NIK');assert.equal(headers.at(-1),'SIM URL');
- const writes=[],insertions=[],clears=[];const old=headers.filter(header=>header!=='Kode Pos');const oldRow=old.map(header=>'value:'+header);
+test('Kode Pos stays beside Alamat and KTP address columns append without shifting existing rows',()=>{
+ const headers=vm.runInContext('HEADERS',ctx);assert.equal(headers[4],'Alamat');assert.equal(headers[5],'Kode Pos');assert.equal(headers[6],'NIK');assert.equal(headers.at(-2),'Alamat KTP');assert.equal(headers.at(-1),'Kode Pos KTP');assert.equal(headers[headers.indexOf('SIM URL')],'SIM URL');
+ const writes=[],insertions=[],clears=[];const old=headers.filter(header=>header!=='Alamat KTP'&&header!=='Kode Pos KTP');const oldRow=old.map(header=>'value:'+header);
  const sheet={getMaxColumns:()=>headers.length-1,insertColumnsAfter:(...args)=>insertions.push(args),getLastRow:()=>2,getLastColumn:()=>old.length,getRange:(...args)=>({getValues:()=>args[0]===1?[old]:[oldRow],setValues:v=>writes.push({args,v}),clearContent:()=>clears.push(args)})};
- ctx.createSpreadsheetHeadersForSheet(sheet);assert.deepEqual(insertions,[[headers.length-1,1]]);assert.equal(writes[0].args[0],1);assert.equal(writes[0].v[0][5],'Kode Pos');assert.equal(writes[1].v[0][4],'value:Alamat');assert.equal(writes[1].v[0][5],'');assert.equal(writes[1].v[0][6],'value:NIK');assert.equal(writes[1].v[0].at(-1),'value:SIM URL');assert.equal(clears.length,1);
- const data=backendData();const row=ctx.buildSubmissionRow('test',ctx.validatePayload(data),{},'ktp','kuasa','kk',{sim:'sim-link'});
- assert.equal(row.length,headers.length);assert.equal(row[4],data.address);assert.equal(row[5],data.postalCode);assert.equal(row[6],"'"+data.nik);assert.equal(row.at(-1),'sim-link');
+ ctx.createSpreadsheetHeadersForSheet(sheet);assert.deepEqual(insertions,[[headers.length-1,1]]);assert.equal(writes.length,1);assert.equal(writes[0].args[0],1);assert.equal(Array.from(writes[0].v[0]).slice(-2).join('|'),'Alamat KTP|Kode Pos KTP');assert.equal(clears.length,0);
+ const data=ctx.validatePayload(backendData());const row=ctx.buildSubmissionRow('test',data,{},'ktp','kuasa','kk',{sim:'sim-link'});
+ assert.equal(row.length,headers.length);assert.equal(row[4],data.address);assert.equal(row[5],data.postalCode);assert.equal(row[6],"'"+data.nik);assert.equal(row[headers.indexOf('SIM URL')],'sim-link');assert.equal(row.at(-2),data.ktpAddress);assert.equal(row.at(-1),data.ktpPostalCode);
 });
 
 test('Aceh personal accounts save four documents and ignore a stale power-of-attorney upload',()=>{

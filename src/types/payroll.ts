@@ -40,6 +40,18 @@ export interface PayrollFormValues {
   villageCode: string;
   villageName: string;
   postalCode: string;
+  addressKtpSameAsDomicile: boolean;
+  ktpAddress: string;
+  ktpAddressDetail: string;
+  ktpProvinceCode: string;
+  ktpProvinceName: string;
+  ktpRegencyCode: string;
+  ktpRegencyName: string;
+  ktpDistrictCode: string;
+  ktpDistrictName: string;
+  ktpVillageCode: string;
+  ktpVillageName: string;
+  ktpPostalCode: string;
   nik: string;
   birthPlaceCode: string;
   birthPlace: string;

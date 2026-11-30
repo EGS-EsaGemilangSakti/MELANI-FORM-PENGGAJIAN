@@ -14,7 +14,7 @@ const uppercase = (value: string) => value.toUpperCase();
 
 export function PersonalEmergencyFields({ register, setValue, errors }: Omit<Props, 'watch'>) {
   return <>
-    <FieldShell label="Ibu Kandung" error={errors.motherName}>
+    <FieldShell label="Nama Ibu Kandung" error={errors.motherName}>
       <input className={inputClass} placeholder="NAMA IBU KANDUNG" {...register('motherName')} onChange={(event) => setValue('motherName', uppercase(event.target.value), { shouldDirty: true, shouldValidate: true })} />
     </FieldShell>
     <FieldShell label="Kontak Darurat" error={errors.emergencyContact}>

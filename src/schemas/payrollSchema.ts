@@ -49,6 +49,18 @@ export const payrollSchema = z
     villageCode: z.string().regex(/^\d{10}$/, 'Kelurahan/desa wajib dipilih'),
     villageName: z.string().min(1, 'Kelurahan/desa wajib dipilih'),
     postalCode: z.string().regex(/^\d{5}$/, 'Kode pos wajib 5 digit'),
+    addressKtpSameAsDomicile: z.boolean().default(true),
+    ktpAddress: z.string().default(''),
+    ktpAddressDetail: z.string().default(''),
+    ktpProvinceCode: z.string().default(''),
+    ktpProvinceName: z.string().default(''),
+    ktpRegencyCode: z.string().default(''),
+    ktpRegencyName: z.string().default(''),
+    ktpDistrictCode: z.string().default(''),
+    ktpDistrictName: z.string().default(''),
+    ktpVillageCode: z.string().default(''),
+    ktpVillageName: z.string().default(''),
+    ktpPostalCode: z.string().default(''),
     nik: z.string().regex(/^\d{16}$/, 'NIK wajib 16 digit angka'),
     birthPlaceCode: z.string().regex(/^\d{4}$/, 'Tempat lahir wajib dipilih dari daftar kota/kabupaten'),
     birthPlace: z.string().trim().min(1, 'Tempat lahir wajib dipilih dari daftar').regex(/^[A-Za-z ]+$/, 'Tempat lahir wajib dipilih dari daftar'),
@@ -98,6 +110,15 @@ export const payrollSchema = z
     formStartedAt: z.string().min(1),
   })
   .superRefine((data, ctx) => {
+    if (!data.addressKtpSameAsDomicile) {
+      if (data.ktpAddress.trim().length < 10 || data.ktpAddress.trim().length > 500) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['ktpAddress'], message: 'Alamat KTP minimal 10 karakter' });
+      if (data.ktpAddressDetail.trim().length < 5 || data.ktpAddressDetail.trim().length > 200) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['ktpAddressDetail'], message: 'Detail alamat KTP minimal 5 karakter' });
+      if (!/^\d{2}$/.test(data.ktpProvinceCode) || !data.ktpProvinceName) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['ktpProvinceCode'], message: 'Provinsi alamat KTP wajib dipilih' });
+      if (!/^\d{4}$/.test(data.ktpRegencyCode) || !data.ktpRegencyName) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['ktpRegencyCode'], message: 'Kabupaten/kota alamat KTP wajib dipilih' });
+      if (!/^\d{6}$/.test(data.ktpDistrictCode) || !data.ktpDistrictName) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['ktpDistrictCode'], message: 'Kecamatan alamat KTP wajib dipilih' });
+      if (!/^\d{10}$/.test(data.ktpVillageCode) || !data.ktpVillageName) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['ktpVillageCode'], message: 'Kelurahan/desa alamat KTP wajib dipilih' });
+      if (!/^\d{5}$/.test(data.ktpPostalCode)) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['ktpPostalCode'], message: 'Kode pos alamat KTP wajib 5 digit' });
+    }
     const allowedStatuses = data.placement === 'SHOPEE EXPRESS' ? SHOPEE_EMPLOYMENT_STATUSES : WAHANA_EMPLOYMENT_STATUSES;
     if (data.placement !== 'SPRINTER ACEH' && !(allowedStatuses as readonly string[]).includes(data.employmentStatus)) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['employmentStatus'], message: 'Status karyawan tidak sesuai penempatan' });

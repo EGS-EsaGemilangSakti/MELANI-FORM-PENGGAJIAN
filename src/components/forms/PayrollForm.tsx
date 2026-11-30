@@ -19,6 +19,7 @@ import { AccountOwnerField } from '../fields/AccountOwnerField';
 import { AccountValidationResult } from '../fields/AccountValidationResult';
 import { AreaAndOpsFields, PersonalEmergencyFields } from '../fields/AdditionalEmployeeFields';
 import { AddressField } from '../fields/AddressField';
+import { KtpAddressField } from '../fields/KtpAddressField';
 import { BankField } from '../fields/BankField';
 import { BirthDateField } from '../fields/BirthDateField';
 import { BirthPlaceField } from '../fields/BirthPlaceField';
@@ -77,6 +78,18 @@ const stepFields = {
     'villageCode',
     'villageName',
     'postalCode',
+    'addressKtpSameAsDomicile',
+    'ktpAddress',
+    'ktpAddressDetail',
+    'ktpProvinceCode',
+    'ktpProvinceName',
+    'ktpRegencyCode',
+    'ktpRegencyName',
+    'ktpDistrictCode',
+    'ktpDistrictName',
+    'ktpVillageCode',
+    'ktpVillageName',
+    'ktpPostalCode',
   ],
   2: [
     'placement',
@@ -95,8 +108,7 @@ const stepFields = {
     'ownershipStatus',
     'powerOfAttorneyFile',
   ],
-  3: ['simFile', 'ktpFile', 'familyCardFile', 'personalPhotoFile', 'diplomaFile', 'npwpFile', 'bpjsHealthFile', 'bpjsEmploymentFile', 'domicileLetterFile', 'dataAgreement'],
-} as const;
+  3: ['simFile', 'ktpFile', 'familyCardFile', 'personalPhotoFile', 'diplomaFile', 'npwpFile', 'bpjsHealthFile', 'bpjsEmploymentFile', 'domicileLetterFile', 'dataAgreement'],} as const;
 
 type PersistedPayrollValues = Partial<Omit<PayrollFormValues, 'simFile' | 'ktpFile' | 'familyCardFile' | 'powerOfAttorneyFile' | 'personalPhotoFile' | 'diplomaFile' | 'npwpFile' | 'bpjsHealthFile' | 'bpjsEmploymentFile' | 'domicileLetterFile'>>;
 
@@ -120,6 +132,18 @@ function getEmptyFormValues(): DefaultValues<PayrollFormValues> {
     villageCode: '',
     villageName: '',
     postalCode: '',
+    addressKtpSameAsDomicile: false,
+    ktpAddress: '',
+    ktpAddressDetail: '',
+    ktpProvinceCode: '',
+    ktpProvinceName: '',
+    ktpRegencyCode: '',
+    ktpRegencyName: '',
+    ktpDistrictCode: '',
+    ktpDistrictName: '',
+    ktpVillageCode: '',
+    ktpVillageName: '',
+    ktpPostalCode: '',
     nik: '',
     birthPlaceCode: '',
     birthPlace: '',
@@ -435,6 +459,18 @@ export function PayrollForm() {
           email: values.email,
           fullName: values.fullName,
           address: values.address,
+          addressKtpSameAsDomicile: values.addressKtpSameAsDomicile,
+          ktpAddress: values.ktpAddress,
+          ktpAddressDetail: values.ktpAddressDetail,
+          ktpProvinceCode: values.ktpProvinceCode,
+          ktpProvinceName: values.ktpProvinceName,
+          ktpRegencyCode: values.ktpRegencyCode,
+          ktpRegencyName: values.ktpRegencyName,
+          ktpDistrictCode: values.ktpDistrictCode,
+          ktpDistrictName: values.ktpDistrictName,
+          ktpVillageCode: values.ktpVillageCode,
+          ktpVillageName: values.ktpVillageName,
+          ktpPostalCode: values.ktpPostalCode,
           addressDetail: values.addressDetail,
           provinceCode: values.provinceCode,
           provinceName: values.provinceName,
@@ -574,6 +610,15 @@ export function PayrollForm() {
 
           <StepCard title="Alamat Domisili" icon={<MapPin className="h-5 w-5 text-[#f2ca50]" />}>
             <AddressField register={register} setValue={setValue} watch={watch} errors={errors} />
+            <label className="flex items-start gap-3 rounded-xl border border-white/10 bg-white/5 p-4 text-sm text-[#e5e2e1] md:col-span-2">
+              <input type="checkbox" className="mt-1 h-4 w-4 accent-[#f2ca50]" {...register('addressKtpSameAsDomicile')} />
+              <span><span className="font-semibold">Alamat KTP sama dengan Alamat Domisili</span><span className="mt-1 block text-xs text-[#b9b3ad]">Jika dicentang, alamat domisili juga digunakan sebagai alamat KTP.</span></span>
+            </label>
+            {!watch('addressKtpSameAsDomicile') ? (
+              <StepCard title="Alamat KTP" icon={<MapPin className="h-5 w-5 text-[#f2ca50]" />}>
+                <KtpAddressField register={register} setValue={setValue} watch={watch} errors={errors} />
+              </StepCard>
+            ) : null}
           </StepCard>
         </div>
       ) : null}
