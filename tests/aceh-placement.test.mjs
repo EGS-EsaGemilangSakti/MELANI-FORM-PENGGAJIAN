@@ -53,13 +53,13 @@ test('missing Aceh files cannot reach upload or save for NEW or REVISION',()=>{
  ctx.LockService={getScriptLock:()=>{throw new Error('SHOULD NOT REACH STORAGE');}};
  for(const submissionType of ['NEW','REVISION'])for(const key of Object.keys(docs())){const files=docs();delete files[key];assert.throws(()=>ctx.handleSubmitPayroll({website:'',submissionType,data:backendData({ownershipStatus:'ORANG LAIN'}),files}),/wajib diunggah/);}
 });
-test('SIM column appended without changing prior column positions or rewriting old rows',()=>{
- const headers=vm.runInContext('HEADERS',ctx);assert.equal(headers[22],'Status Karyawan');assert.equal(headers[38],'Ijazah URL');assert.equal(headers.at(-1),'SIM URL');
- const writes=[];const old=Array.from(headers).slice(0,-1);
- const sheet={getMaxColumns:()=>44,getLastRow:()=>10,getLastColumn:()=>43,getRange:(...args)=>({getValues:()=>[old],setValues:v=>writes.push({args,v})})};
- ctx.createSpreadsheetHeadersForSheet(sheet);assert.deepEqual(writes.map(x=>x.args),[[1,44,1,1]]);
- const row=ctx.buildSubmissionRow('test',ctx.validatePayload(backendData()),{},'ktp','kuasa','kk',{sim:'sim-link'});
- assert.equal(row.length,headers.length);assert.equal(row[22],'');assert.equal(row.at(-1),'sim-link');
+test('Kode Pos column appended without changing prior column positions or rewriting old rows',()=>{
+ const headers=vm.runInContext('HEADERS',ctx);assert.equal(headers[22],'Status Karyawan');assert.equal(headers[38],'Ijazah URL');assert.equal(headers.at(-2),'SIM URL');assert.equal(headers.at(-1),'Kode Pos');
+ const writes=[],insertions=[];const old=Array.from(headers).slice(0,-1);
+ const sheet={getMaxColumns:()=>headers.length-1,insertColumnsAfter:(...args)=>insertions.push(args),getLastRow:()=>10,getLastColumn:()=>old.length,getRange:(...args)=>({getValues:()=>[old],setValues:v=>writes.push({args,v})})};
+ ctx.createSpreadsheetHeadersForSheet(sheet);assert.deepEqual(insertions,[[headers.length-1,1]]);assert.deepEqual(writes.map(x=>x.args),[[1,headers.length,1,1]]);
+ const data=backendData();const row=ctx.buildSubmissionRow('test',ctx.validatePayload(data),{},'ktp','kuasa','kk',{sim:'sim-link'});
+ assert.equal(row.length,headers.length);assert.equal(row[22],'');assert.equal(row.at(-2),'sim-link');assert.equal(row.at(-1),data.postalCode);
 });
 
 test('Aceh personal accounts save four documents and ignore a stale power-of-attorney upload',()=>{
