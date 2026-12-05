@@ -23,7 +23,7 @@ export const SHOPEE_POSITIONS = [
   'DRIVER INTRAHUB',
   'Daily Worker',
 ] as const;
-export const WAHANA_POSITIONS = ['Shorter', 'Driver'] as const;
+export const WAHANA_POSITIONS = ['Shorter', 'Driver', 'Admin VM Control Tower'] as const;
 export const EMPLOYMENT_STATUSES = [...WAHANA_EMPLOYMENT_STATUSES, ...SHOPEE_EMPLOYMENT_STATUSES] as const;
 export const ACEH_POSITIONS = ['SPRINTER ACEH', 'KORLAP'] as const;
 export const POSITIONS = [...WAHANA_POSITIONS, ...SHOPEE_POSITIONS, ...ACEH_POSITIONS] as const;
